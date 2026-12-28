@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load logistics_extras %}
+
+{% block title %}{{ page_title }} - 城市物流调度系统{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Operations</p>
+    <h1 class="page-title">{{ page_title }}</h1>
+  </div>
+  {% if create_url_name %}
+    <a class="btn btn-primary" href="{% url create_url_name %}">新增</a>
+  {% endif %}
+</section>
+
+{% if filters %}
+  <section class="filter-bar">
+    {% for label, url_name, value in filters %}
+      <a class="filter-chip {% if active_filter == value %}active{% endif %}" href="{% url url_name %}{% if value %}?status={{ value }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </section>
+{% endif %}
+
+<section class="panel table-panel">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          {% for label, attr in fields %}
+            <th>{{ label }}</th>
+          {% endfor %}
+          <th class="align-right">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for object in object_list %}
+          <tr>
+            {% for label, attr in fields %}
+              <td>{{ object|get_attr:attr }}</td>
+            {% endfor %}
+            <td class="table-actions align-right">
+              {% if object.row_action and object.row_action.href %}
+                <a class="btn btn-primary btn-sm" href="{{ object.row_action.href }}">{{ object.row_action.label }}</a>
+              {% elif object.row_action and object.row_action.url_name %}
+                <form method="post" action="{% url object.row_action.url_name object.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn-primary btn-sm" type="submit">{{ object.row_action.label }}</button>
+                </form>
+              {% elif object.row_action %}
+                <a class="btn btn-sm" href="{{ object.get_absolute_url|default:'#' }}">{{ object.row_action.label }}</a>
+              {% else %}
+                <a class="btn btn-sm" href="{{ object.get_absolute_url|default:'#' }}">查看</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{{ fields|length|add:1 }}">
+              <div class="empty-state">
+                <strong>暂无数据</strong>
+                <span>当前筛选条件下没有可展示的记录。</span>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

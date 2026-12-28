@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 城市物流调度系统{% endblock %}
+
+{% block content %}
+<section class="auth-shell compact">
+  <div class="panel auth-card">
+    <p class="eyebrow">Customer Account</p>
+    <h1 class="page-title">客户注册</h1>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">创建账号</button>
+        <a class="btn" href="{% url 'login' %}">返回登录</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

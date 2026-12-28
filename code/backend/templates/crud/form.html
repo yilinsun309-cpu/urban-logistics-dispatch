@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - 城市物流调度系统{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Operation Form</p>
+    <h1 class="page-title">{{ page_title }}</h1>
+  </div>
+  <button class="btn" type="button" onclick="history.back()">返回</button>
+</section>
+
+{% if fee_hint %}
+<section class="notice-card">
+  <strong>费用计算规则</strong>
+  <span>系统根据取货站点和收货站点自动估算距离。费用 = 8 + 估算距离(km) * 2.2 + 重量(kg) * 0.8。普通不加价，加急 +15 元，特急 +30 元。</span>
+  <span id="orderFeeEstimate" class="estimate-text">请选择取货站点、收货站点、重量和优先级后自动生成距离与费用。</span>
+</section>
+{% endif %}
+
+<section class="panel form-panel">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="message message-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="form-grid">
+      {% for field in form %}
+        {% if field.is_hidden %}
+          {{ field }}
+        {% else %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">保存</button>
+      <button class="btn" type="button" onclick="history.back()">返回</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

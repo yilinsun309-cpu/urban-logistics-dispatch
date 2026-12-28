@@ -1,0 +1,7 @@
+operation,milliseconds
+insert_customer,78
+customer_history,47
+review_queue,0
+tracking_logs,16
+email_lookup,31
+delete_customer,15

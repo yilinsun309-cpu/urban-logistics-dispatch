@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 城市物流调度系统{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-copy">
+    <p class="eyebrow">Logistics Console</p>
+    <h1>城市物流调度系统</h1>
+    <p>连接客户下单、调度派单、司机配送和支付管理，覆盖从下单到签收的物流业务流程。</p>
+  </div>
+  <div class="panel auth-card">
+    <h2>登录系统</h2>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">登录</button>
+        <a class="btn" href="{% url 'accounts:register' %}">注册客户账号</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

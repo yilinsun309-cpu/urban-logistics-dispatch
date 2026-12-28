@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - 城市物流调度系统{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Danger Zone</p>
+    <h1 class="page-title">{{ page_title }}</h1>
+  </div>
+</section>
+
+<section class="panel confirm-panel">
+  <h2>确认删除</h2>
+  <p>即将删除：<strong>{{ object }}</strong></p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">确认删除</button>
+    <button class="btn" type="button" onclick="history.back()">取消</button>
+  </form>
+</section>
+{% endblock %}

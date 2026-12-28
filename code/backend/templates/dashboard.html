@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dashboard_title }} - 城市物流调度系统{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+  <div>
+    <p class="eyebrow">实时运营台</p>
+    <h1 class="page-title">{{ dashboard_title }}</h1>
+    <p class="hero-copy">{{ dashboard_intro }}</p>
+  </div>
+  <div class="hero-status">
+    <span class="status-dot"></span>
+    <span>当前系统在线</span>
+  </div>
+</section>
+
+<section class="metric-grid">
+  {% for label, value, key in cards %}
+    <article class="stat-card stat-{{ key }}">
+      <div class="stat-label">{{ label }}</div>
+      <div class="card-value">{{ value }}</div>
+    </article>
+  {% endfor %}
+</section>
+
+<section class="panel action-panel">
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">Workbench</p>
+      <h2>快捷操作</h2>
+    </div>
+  </div>
+  <div class="action-row">
+    {% for label, url_name in quick_actions %}
+      {% if current_role == "driver" and label == "待接单" %}
+        <a class="btn btn-primary" href="{% url url_name %}?status=pending">{{ label }}</a>
+      {% elif current_role == "driver" and label == "配送中" %}
+        <a class="btn btn-primary" href="{% url url_name %}?status=delivering">{{ label }}</a>
+      {% elif current_role == "driver" and label == "已送达" %}
+        <a class="btn btn-primary" href="{% url url_name %}?status=completed">{{ label }}</a>
+      {% else %}
+        <a class="btn btn-primary" href="{% url url_name %}">{{ label }}</a>
+      {% endif %}
+    {% empty %}
+      <span class="empty-text">暂无快捷操作</span>
+    {% endfor %}
+  </div>
+</section>
+
+{% if revenue_dates and revenue_values %}
+<section class="dashboard-grid two-col">
+  <div class="panel chart-panel">
+    <div class="panel-heading">
+      <h2>近 30 日收入趋势</h2>
+      <span class="panel-tag">Revenue</span>
+    </div>
+    <canvas id="revenueTrendChart"></canvas>
+  </div>
+  <div class="panel chart-panel">
+    <div class="panel-heading">
+      <h2>近 30 日订单量</h2>
+      <span class="panel-tag">Orders</span>
+    </div>
+    <canvas id="dailyOrderChart"></canvas>
+  </div>
+</section>
+{% endif %}
+
+{% if order_status_data and area_order_data %}
+<section class="dashboard-grid two-col">
+  <div class="panel chart-panel">
+    <div class="panel-heading">
+      <h2>订单状态分布</h2>
+      <span class="panel-tag">Status</span>
+    </div>
+    <canvas id="orderStatusChart"></canvas>
+  </div>
+  <div class="panel chart-panel">
+    <div class="panel-heading">
+      <h2>服务区域订单量 Top 8</h2>
+      <span class="panel-tag">Area</span>
+    </div>
+    <canvas id="areaOrderChart"></canvas>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if order_status_data and area_order_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+  var colors = ['#2563eb','#10b981','#f59e0b','#ef4444','#7c3aed','#14b8a6','#f97316','#64748b'];
+  var chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { boxWidth: 10, usePointStyle: true } } },
+    scales: { y: { beginAtZero: true, grid: { color: '#eef2f7' } }, x: { grid: { display: false } } }
+  };
+  {% if revenue_dates and revenue_values %}
+  new Chart(document.getElementById('revenueTrendChart'), {
+    type: 'line',
+    data: {
+      labels: {{ revenue_dates|safe }},
+      datasets: [{
+        label: '收入',
+        data: {{ revenue_values|safe }},
+        borderColor: '#2563eb',
+        backgroundColor: 'rgba(37, 99, 235, 0.12)',
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: chartOptions
+  });
+  new Chart(document.getElementById('dailyOrderChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ daily_order_dates|safe }},
+      datasets: [{
+        label: '订单数',
+        data: {{ daily_order_counts|safe }},
+        backgroundColor: 'rgba(16, 185, 129, 0.78)',
+        borderRadius: 6
+      }]
+    },
+    options: chartOptions
+  });
+  {% endif %}
+  new Chart(document.getElementById('orderStatusChart'), {
+    type: 'doughnut',
+    data: {
+      labels: {{ order_status_data.labels|safe }},
+      datasets: [{ data: {{ order_status_data.counts|safe }}, backgroundColor: colors, borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, cutout: '62%' }
+  });
+  new Chart(document.getElementById('areaOrderChart'), {
+    type: 'doughnut',
+    data: {
+      labels: {{ area_order_data.labels|safe }},
+      datasets: [{ data: {{ area_order_data.counts|safe }}, backgroundColor: colors, borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, cutout: '62%' }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}
